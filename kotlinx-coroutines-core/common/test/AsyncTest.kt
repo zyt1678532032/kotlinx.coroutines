@@ -41,6 +41,7 @@ class AsyncTest : TestBase() {
             42
         }
         expect(3)
+        assertTrue(d.isCompleted)
         assertTrue(!d.isActive)
         assertEquals(d.await(), 42)
         finish(4)

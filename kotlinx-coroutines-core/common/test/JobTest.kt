@@ -7,6 +7,53 @@ import kotlin.test.*
 
 class JobTest : TestBase() {
     @Test
+    fun test_job_parent_with_children() {
+        runTest {
+            val rootJob = coroutineContext.job
+            val job1 = launch {
+
+            }
+            assertEquals(job1.parent, rootJob)
+
+            var childJobOfJob2: Job? = null
+            val job2 = launch {
+                expect(2)
+                childJobOfJob2 = launch {
+
+                }
+            }
+            expect(1)
+            yield()
+            expect(3)
+            assertEquals(childJobOfJob2?.parent, job2)
+            finish(4)
+        }
+    }
+
+    @Test
+    fun test_parentJob_cancel() {
+        runTest {
+            val parentJob = launch {
+                expect(2)
+                launch {
+                    expect(4)
+                }
+                launch {
+                    expect(5)
+                    yield()
+                    expectUnreached()
+                }
+            }
+            expect(1)
+            yield()
+            expect(3)
+            yield()
+            parentJob.cancel()
+            finish(6)
+        }
+    }
+
+    @Test
     fun testState() {
         val job = Job()
         assertNull(job.parent)

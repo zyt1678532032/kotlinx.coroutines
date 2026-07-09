@@ -363,6 +363,24 @@ class WithContextTest : TestBase() {
         finish(4)
     }
 
+    @Test
+    fun test_withContext_structured_concurrency() {
+        runTest {
+            withContext(Dispatchers.Default) {
+                expect(1)
+
+                launch {
+                    expect(2)
+                }
+
+                launch {
+                    expect(3)
+                }
+            }
+            finish(4)
+        }
+    }
+
     private class Wrapper(val value: String) : Incomplete {
         override val isActive: Boolean
             get() =  error("")

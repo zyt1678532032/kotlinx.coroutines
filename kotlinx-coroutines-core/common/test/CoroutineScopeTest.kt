@@ -40,23 +40,24 @@ class CoroutineScopeTest : TestBase() {
         expect(1)
         suspend fun callJobScoped() = coroutineScope {
             launch {
-                expect(2)
+                expect(3)
                 delay(Long.MAX_VALUE)
             }
             launch {
-                expect(3)
+                expect(4)
                 throw TestException2()
             }
+            expect(2)
         }
 
         try {
             callJobScoped()
             expectUnreached()
         } catch (e: TestException2) {
-            expect(4)
+            expect(5)
         }
         yield() // Check we're not cancelled
-        finish(5)
+        finish(6)
     }
 
     @Test
