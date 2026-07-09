@@ -6,7 +6,11 @@ configure(subprojects) {
     apply(plugin = "org.jetbrains.kotlinx.atomicfu")
     tasks.withType<KotlinCompilationTask<*>>().configureEach {
         val isMainTaskName = name.startsWith("compileKotlin")
+        val isCompileTask = name.startsWith("compile")
         compilerOptions {
+            if (isCompileTask) {
+                freeCompilerArgs.add("-nowarn")
+            }
             getOverriddenKotlinLanguageVersion(project)?.let {
                 languageVersion = it
             }
