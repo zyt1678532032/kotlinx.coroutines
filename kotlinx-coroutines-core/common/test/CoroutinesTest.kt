@@ -6,6 +6,28 @@ import kotlin.test.*
 class CoroutinesTest : TestBase() {
 
     @Test
+    fun test_job_hierarchy() {
+        runTest {
+            val completedJob = Job()
+            val newContext = coroutineContext + completedJob
+            expect(1)
+            launch(newContext) {
+                expect(3)
+                launch { expect(5) }
+
+                expect(4)
+                launch { expect(6) }
+
+                completedJob.printJobHierarchy()
+                completedJob.complete()
+            }
+            expect(2)
+            completedJob.join()
+            finish(7)
+        }
+    }
+
+    @Test
     fun testSimple() = runTest {
         expect(1)
         finish(2)
@@ -326,5 +348,7 @@ class CoroutinesTest : TestBase() {
         d.await()
     }
 
-    private fun throwTestException() { throw TestException() }
+    private fun throwTestException() {
+        throw TestException()
+    }
 }

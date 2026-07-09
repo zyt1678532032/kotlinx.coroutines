@@ -13,6 +13,8 @@ class JobTest : TestBase() {
         assertTrue(job.isActive)
         job.cancel()
         assertTrue(!job.isActive)
+        assertTrue(job.isCancelled)
+        assertTrue(job.isCompleted)
     }
 
     @Test

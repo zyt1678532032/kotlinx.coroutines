@@ -61,7 +61,7 @@ actual open class TestBase(
     private val errorCatching: ErrorCatching.Impl = ErrorCatching.Impl()
 ): OrderedExecutionTestBase(), ErrorCatching by errorCatching {
 
-    actual constructor(): this(false)
+    actual constructor(): this(true)
 
     // Shutdown sequence
     private lateinit var threadsBefore: Set<Thread>

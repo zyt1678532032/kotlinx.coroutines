@@ -6,6 +6,18 @@ import kotlin.test.*
 class AsyncTest : TestBase() {
 
     @Test
+    fun test_multi_await() {
+        runTest {
+            val deferred = async {
+                100
+            }
+
+            assertEquals(deferred.await(), 100)
+            assertEquals(deferred.await(), 100)
+        }
+    }
+
+    @Test
     fun testSimple() = runTest {
         expect(1)
         val d = async {
@@ -115,18 +127,19 @@ class AsyncTest : TestBase() {
     }
 
     @Test
-    fun testParallelDecompositionUncaughtExceptionWithInheritedParent() = runTest(expected = { it is TestException }) {
-        val deferred = async<Int>(NonCancellable) {
-            val decomposed = async {
-                throw TestException()
+    fun testParallelDecompositionUncaughtExceptionWithInheritedParent() =
+        runTest(expected = { it is TestException }) {
+            val deferred = async<Int>(NonCancellable) {
+                val decomposed = async {
+                    throw TestException()
+                }
+
+                decomposed.await()
             }
 
-            decomposed.await()
+            deferred.await()
+            expectUnreached()
         }
-
-        deferred.await()
-        expectUnreached()
-    }
 
     @Test
     fun testParallelDecompositionUncaughtException() = runTest(expected = { it is TestException }) {
