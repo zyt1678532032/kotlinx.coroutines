@@ -12,8 +12,8 @@ class AsyncLazyTest : TestBase() {
             expect(3)
             42
         }
+        assertTrue(!d.isActive && !d.isCompleted) // not start
         expect(2)
-        assertTrue(!d.isActive && !d.isCompleted)
         assertEquals(d.await(), 42)
         assertTrue(!d.isActive && d.isCompleted && !d.isCancelled)
         expect(4)

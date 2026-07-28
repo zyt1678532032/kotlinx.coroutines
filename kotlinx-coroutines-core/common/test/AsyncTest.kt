@@ -24,10 +24,11 @@ class AsyncTest : TestBase() {
             expect(3)
             42
         }
+        assertTrue(d.isActive) // has started
+        assertFalse(d.start())
         expect(2)
-        assertTrue(d.isActive)
         assertEquals(d.await(), 42)
-        assertTrue(!d.isActive)
+        assertTrue(!d.isActive && d.isCompleted)
         expect(4)
         assertEquals(d.await(), 42) // second await -- same result
         finish(5)
