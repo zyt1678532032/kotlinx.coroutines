@@ -3,6 +3,7 @@ package kotlinx.coroutines.flow
 import kotlinx.coroutines.testing.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.*
+import kotlin.coroutines.Continuation
 import kotlin.test.*
 
 class StateFlowTest : TestBase() {
@@ -65,6 +66,8 @@ class StateFlowTest : TestBase() {
             expect(9)
         }
         state.value = Data(1) // conflated
+        state.value = Data(2) // conflated
+        state.value = Data(3) // conflated
         state.value = Data(0) // equals to last emitted
         yield() // no repeat zero
         state.value = Data(3) // conflated
@@ -81,6 +84,28 @@ class StateFlowTest : TestBase() {
         job.cancel()
         yield()
         finish(10)
+    }
+
+    @Test
+    fun simulateUpdateStateflow() {
+        runTest {
+            var cont: Continuation<Int>? = null
+            val job = launch(start = CoroutineStart.UNDISPATCHED) {
+                expect(1)
+
+                suspendCancellableCoroutine<Int> {
+                    expect(2)
+                    cont = it
+                }
+                expect(6) // 从6开始，而不是从4开始
+            }
+            expect(3) // conflated
+            cont?.resumeWith(Result.success(100))
+            expect(4) // conflated
+            expect(5)
+            job.join()
+            finish(7)
+        }
     }
 
     data class Data(val i: Int)
